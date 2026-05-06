@@ -5,6 +5,7 @@ export const UI = {
     this.market(state, defs);
     this.inventory(state, defs);
     this.factory(state, defs);
+    this.research(state, defs);
   },
 
   stats(state) {
@@ -18,14 +19,12 @@ export const UI = {
     el.innerHTML = '';
 
     for (const id in state.marketPrices) {
-      const li = document.createElement('li');
-
-      li.innerHTML = `
+      const d = document.createElement('div');
+      d.innerHTML = `
         ${defs.items[id].name} ($${state.marketPrices[id]})
-        <button data-buy="${id}" data-amt="1">Buy 1</button>
+        <button data-buy="${id}">Buy</button>
       `;
-
-      el.appendChild(li);
+      el.appendChild(d);
     }
   },
 
@@ -34,10 +33,9 @@ export const UI = {
     el.innerHTML = '';
 
     for (const id in state.inventory) {
-      const li = document.createElement('li');
-      li.textContent =
-        `${defs.items[id].name}: ${state.inventory[id]}`;
-      el.appendChild(li);
+      const d = document.createElement('div');
+      d.textContent = `${defs.items[id].name}: ${state.inventory[id]}`;
+      el.appendChild(d);
     }
   },
 
@@ -45,51 +43,61 @@ export const UI = {
     const el = document.getElementById('factory');
     el.innerHTML = '';
 
-    Object.keys(defs.buildings).forEach(id => {
-      const b = defs.buildings[id];
+    for (const id in defs.buildings) {
       const div = document.createElement('div');
 
       div.innerHTML = `
-        <h3>${b.name}</h3>
-        <button data-build="${id}">Build ($${b.cost})</button>
+        <b>${defs.buildings[id].name}</b>
+        <button data-build="${id}">Build</button>
       `;
 
       defs.recipes
         .filter(r => r.building === id)
         .forEach(r => {
           const btn = document.createElement('button');
-          btn.textContent = r.name;
+          btn.textContent = r.id;
           btn.dataset.prod = r.id;
           div.appendChild(btn);
         });
 
       el.appendChild(div);
-    });
-
-    // queue display
-    const q = document.createElement('div');
-    q.innerHTML = '<h3>Queue</h3>';
+    }
 
     state.productionQueue.forEach(j => {
-      const p = document.createElement('p');
-      p.textContent = `${j.recipe.name} (${j.remaining})`;
-      q.appendChild(p);
+      const p = document.createElement('div');
+      p.className = "queue-item";
+      p.textContent = `${j.recipe.id} (${Math.ceil(j.remaining)})`;
+      el.appendChild(p);
     });
-
-    el.appendChild(q);
   },
 
-  bind(controller) {
+  research(state, defs) {
+    const el = document.getElementById('research');
+    el.innerHTML = '';
+
+    for (const id in defs.research) {
+      const r = defs.research[id];
+
+      const div = document.createElement('div');
+      div.innerHTML = `
+        ${r.name} ($${r.cost})
+        <button data-research="${id}">Unlock</button>
+      `;
+
+      if (state.research.includes(id)) {
+        div.style.opacity = 0.5;
+      }
+
+      el.appendChild(div);
+    }
+  },
+
+  bind(ctrl) {
     document.body.addEventListener('click', e => {
-      if (e.target.dataset.buy) {
-        controller.buy(e.target.dataset.buy, +e.target.dataset.amt);
-      }
-      if (e.target.dataset.build) {
-        controller.build(e.target.dataset.build);
-      }
-      if (e.target.dataset.prod) {
-        controller.produce(e.target.dataset.prod);
-      }
+      if (e.target.dataset.buy) ctrl.buy(e.target.dataset.buy);
+      if (e.target.dataset.build) ctrl.build(e.target.dataset.build);
+      if (e.target.dataset.prod) ctrl.produce(e.target.dataset.prod);
+      if (e.target.dataset.research) ctrl.research(e.target.dataset.research);
     });
   }
 };

@@ -3,28 +3,97 @@
 <head>
 <meta charset="UTF-8" />
 <title>Mini Business Mogul</title>
+
 <style>
-  body { font-family: Arial; padding: 20px; }
-  button { margin-left: 5px; }
+body {
+  font-family: system-ui;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 { margin-bottom: 10px; }
+
+#game {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+  transition: transform 0.15s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+button {
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #3b82f6;
+  color: white;
+  cursor: pointer;
+  margin: 3px;
+}
+
+button:hover { background: #2563eb; }
+
+.queue-item {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.flash {
+  animation: flash 0.2s ease;
+}
+
+@keyframes flash {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
 </style>
 </head>
+
 <body>
 
 <h1>Mini Business Mogul</h1>
 
-<div>
-  Cash: <span id="cash"></span> |
-  Day: <span id="day"></span>
+<div id="game">
+
+  <div class="card">
+    <h3>Stats</h3>
+    Cash: <span id="cash"></span><br>
+    Day: <span id="day"></span>
+  </div>
+
+  <div class="card">
+    <h3>Market</h3>
+    <div id="market"></div>
+  </div>
+
+  <div class="card">
+    <h3>Inventory</h3>
+    <div id="inventory"></div>
+  </div>
+
+  <div class="card">
+    <h3>Factory</h3>
+    <div id="factory"></div>
+  </div>
+
+  <div class="card">
+    <h3>Research</h3>
+    <div id="research"></div>
+  </div>
+
 </div>
-
-<h2>Market</h2>
-<ul id="market"></ul>
-
-<h2>Factory</h2>
-<div id="factory"></div>
-
-<h2>Inventory</h2>
-<ul id="inventory"></ul>
 
 <script type="module" src="./src/main.js"></script>
 </body>

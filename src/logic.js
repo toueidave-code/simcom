@@ -1,3 +1,5 @@
+import { ResearchSystem } from './research.js';
+
 export const GameLogic = {
 
   init(state, defs) {
@@ -8,70 +10,58 @@ export const GameLogic = {
     }
   },
 
-  buyItem(state, itemId, amount) {
-    const cost = state.marketPrices[itemId] * amount;
-    if (state.cash < cost) return { error: 'Not enough cash' };
+  buyItem(state, id, amt) {
+    const cost = state.marketPrices[id] * amt;
+    if (state.cash < cost) return { error: 'No cash' };
 
     state.cash -= cost;
-    state.inventory[itemId] = (state.inventory[itemId] || 0) + amount;
-
+    state.inventory[id] = (state.inventory[id] || 0) + amt;
     return { success: true };
   },
 
   buyBuilding(state, defs, id) {
     const b = defs.buildings[id];
-    if (state.cash < b.cost) return { error: 'Not enough cash' };
+    if (state.cash < b.cost) return { error: 'No cash' };
 
     state.cash -= b.cost;
     state.buildings.push({ type: id, id: Date.now() });
-
     return { success: true };
   },
 
   startProduction(state, defs, recipeId) {
     const recipe = defs.recipes.find(r => r.id === recipeId);
 
-    const buildingCount = state.buildings.filter(
-      b => b.type === recipe.building
-    ).length;
+    const count = state.buildings.filter(b => b.type === recipe.building).length;
+    const cap = count * defs.buildings[recipe.building].capacity;
 
-    const maxCapacity =
-      buildingCount * defs.buildings[recipe.building].capacity;
+    const active = state.productionQueue.filter(j => j.recipe.building === recipe.building).length;
+    if (active >= cap) return { error: 'Full capacity' };
 
-    const activeJobs = state.productionQueue.filter(
-      j => j.recipe.building === recipe.building
-    ).length;
+    const efficiency = ResearchSystem.getBonus(state, defs, "efficiency");
 
-    if (activeJobs >= maxCapacity) {
-      return { error: 'Queue full' };
+    for (const i in recipe.inputs) {
+      const needed = Math.ceil(recipe.inputs[i] * (1 - efficiency));
+      if ((state.inventory[i] || 0) < needed) return { error: 'Missing resources' };
     }
 
-    for (const id in recipe.inputs) {
-      if ((state.inventory[id] || 0) < recipe.inputs[id]) {
-        return { error: 'Missing resources' };
-      }
+    for (const i in recipe.inputs) {
+      const needed = Math.ceil(recipe.inputs[i] * (1 - efficiency));
+      state.inventory[i] -= needed;
     }
 
-    for (const id in recipe.inputs) {
-      state.inventory[id] -= recipe.inputs[id];
-    }
-
-    state.productionQueue.push({
-      recipe,
-      remaining: recipe.duration
-    });
-
+    state.productionQueue.push({ recipe, remaining: recipe.duration });
     return { success: true };
   },
 
-  processProduction(state) {
+  processProduction(state, defs) {
+    const speed = ResearchSystem.getBonus(state, defs, "speed");
+
     state.productionQueue = state.productionQueue.filter(job => {
-      job.remaining--;
+      job.remaining -= (1 + speed);
 
       if (job.remaining <= 0) {
         const out = job.recipe.output;
-        state.inventory[out.id] =
-          (state.inventory[out.id] || 0) + out.qty;
+        state.inventory[out.id] = (state.inventory[out.id] || 0) + out.qty;
         return false;
       }
 
@@ -81,15 +71,20 @@ export const GameLogic = {
 
   updateMarket(state) {
     for (const id in state.marketPrices) {
-      const p = state.marketPrices[id];
+      const base = state.marketPrices[id];
+      const inv = state.inventory[id] || 0;
+
+      const demandFactor = Math.max(0.5, 2 - inv / 100);
+      const change = (Math.random() - 0.5) * base * 0.1;
+
       state.marketPrices[id] =
-        Math.max(1, Math.round(p + (Math.random() - 0.5) * p * 0.1));
+        Math.max(1, Math.round((base + change) * demandFactor));
     }
   },
 
-  tick(state) {
+  tick(state, defs) {
     state.day++;
     this.updateMarket(state);
-    this.processProduction(state);
+    this.processProduction(state, defs);
   }
 };
