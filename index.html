@@ -1,100 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<title>Mini Business Mogul</title>
-
-<style>
-body {
-  font-family: system-ui;
-  background: #f4f6f8;
-  margin: 0;
-  padding: 20px;
-}
-
-h1 { margin-bottom: 10px; }
-
-#game {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 15px;
-}
-
-.card {
-  background: white;
-  border-radius: 12px;
-  padding: 15px;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
-  transition: transform 0.15s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-}
-
-button {
-  border: none;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: #3b82f6;
-  color: white;
-  cursor: pointer;
-  margin: 3px;
-}
-
-button:hover { background: #2563eb; }
-
-.queue-item {
-  font-size: 13px;
-  opacity: 0.8;
-}
-
-.flash {
-  animation: flash 0.2s ease;
-}
-
-@keyframes flash {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
-}
-</style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Idle Factory Tycoon</title>
+    <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+    <div id="game-container">
+        <header id="top-bar">
+            <div id="stats-container">
+                <div class="stat-card">
+                    <span class="stat-label">Cash</span>
+                    <span id="cash" class="stat-value"></span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Day</span>
+                    <span id="day" class="stat-value"></span>
+                </div>
+            </div>
+            <div id="global-inventory"></div>
+        </header>
 
-<h1>Mini Business Mogul</h1>
+        <main id="main-content">
+            <div id="left-column">
+                <div class="card" id="factory-card">
+                    <h3 class="card-header">Factories</h3>
+                    <div id="factory" class="card-content"></div>
+                </div>
+                 <div class="card" id="production-queue-card">
+                    <h3 class="card-header">Production Queue</h3>
+                    <div id="production-queue" class="card-content"></div>
+                </div>
+                <div class="card" id="research-card">
+                    <h3 class="card-header">Research</h3>
+                    <div id="research" class="card-content"></div>
+                </div>
+            </div>
 
-<div id="game">
+            <div id="right-column">
+                <div class="card" id="market-card">
+                    <h3 class="card-header">Market</h3>
+                    <div id="market" class="card-content"></div>
+                </div>
+                <div class="card" id="inventory-card">
+                    <h3 class="card-header">Inventory</h3>
+                    <div id="inventory" class="card-content"></div>
+                </div>
+            </div>
+        </main>
+    </div>
 
-  <div class="card">
-    <h3>Stats</h3>
-    Cash: <span id="cash"></span><br>
-    Day: <span id="day"></span>
-  </div>
-
-  <div class="card">
-    <h3>Market</h3>
-    <div id="market"></div>
-  </div>
-
-  <div class="card">
-    <h3>Inventory</h3>
-    <div id="inventory"></div>
-  </div>
-
-  <div class="card">
-    <h3>Factory</h3>
-    <div id="factory"></div>
-  </div>
-
-  <div class="card">
-    <h3>Research</h3>
-    <div id="research"></div>
-  </div>
-
-</div>
-
-<script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/main.js"></script>
 </body>
 </html>
